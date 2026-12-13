@@ -1,16 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
     <PropertyGroup>
-        <TargetFramework>net9.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <InformationalVersion>0.1.0-sample</InformationalVersion>
     </PropertyGroup>
 
     <ItemGroup>
-        <!-- Resolved from the local feed built out of ../metriquee-netcore (see nuget.config),
-             never from nuget.org. Keep this in step with <Version> in Metriquee.NetCore.csproj. -->
-        <PackageReference Include="Metriquee.NetCore" Version="1.0.4" />
+        <!-- Resolved from the local feed packed out of ../metriquee-netcore (see nuget.config and
+             pack-local.ps1), never from nuget.org. The SDK has no version of its own outside a release
+             tag, so the local pack always uses 0.0.0-local. -->
+        <PackageReference Include="Metriquee.NetCore" Version="0.0.0-local" />
     </ItemGroup>
 
 </Project>
