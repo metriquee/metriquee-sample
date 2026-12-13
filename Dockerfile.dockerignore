@@ -1,0 +1,9 @@
+# The build context is the whole main folder: send only the two checkouts the image needs.
+*
+!metriquee-netcore/
+!metriquee-sample/
+**/bin/
+**/obj/
+**/.git/
+**/.vs/
+**/.idea/

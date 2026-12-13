@@ -1,0 +1,28 @@
+name: metriquee-sample
+# Runs the sample API next to a running Metriquee stack (metriquee-self-hosted/infrastructure),
+# on that stack's network so it can reach the ingest API as http://ingest-api:8080.
+#
+#   1. Register the app in the dashboard (http://localhost:3000) and copy its API key.
+#   2. $env:METRIQUEE_API_KEY = "<key>"; docker compose up -d --build
+#   3. ./traffic.ps1   # generate requests, errors and slow calls
+
+services:
+  sample-api:
+    image: metriquee-local/sample-api:dev
+    build:
+      context: ..
+      dockerfile: metriquee-sample/Dockerfile
+    container_name: metriquee-sample-api
+    restart: unless-stopped
+    networks: [metriquee-net]
+    ports:
+      - "${SAMPLE_API_PORT:-5080}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      Metriquee__Sender__ConnectionString: "http://${METRIQUEE_API_KEY:?Set METRIQUEE_API_KEY to the key from the dashboard}@ingest-api:8080"
+      Metriquee__Resource__Host: "sample-api-docker"
+
+networks:
+  metriquee-net:
+    external: true
+    name: metriquee-platform_metriquee-net
