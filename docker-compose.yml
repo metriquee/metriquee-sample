@@ -2,7 +2,7 @@ name: metriquee-sample
 # Runs the sample API next to a running Metriquee stack (metriquee-self-hosted/infrastructure),
 # on that stack's network so it can reach the ingest API as http://ingest-api:8080.
 #
-#   1. Register the app in the dashboard (http://localhost:3000) and copy its API key.
+#   1. Register the app in the dashboard (http://localhost:8380) and copy its API key.
 #   2. $env:METRIQUEE_API_KEY = "<key>"; docker compose up -d --build
 #   3. ./traffic.ps1   # generate requests, errors and slow calls
 

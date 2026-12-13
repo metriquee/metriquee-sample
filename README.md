@@ -1,6 +1,6 @@
 ﻿# Metriquee sample API
 
-A small ASP.NET Core (.NET 9) Web API instrumented with **Metriquee.NetCore**, used to exercise the
+A small ASP.NET Core (.NET 10) Web API instrumented with **Metriquee.NetCore**, used to exercise the
 whole platform end to end: agent → ingest API → RabbitMQ → worker → Mongo/Elasticsearch →
 query API → dashboard.
 
@@ -31,7 +31,7 @@ Two custom health checks (`order-store`, `flaky-dependency`) report Healthy/Degr
 
 1. Start the platform: `cd ../metriquee-self-hosted/infrastructure; ./dev-env.ps1; docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`
    (`dev-env.ps1` writes a `.env` with random passwords once; the stack has no default passwords).
-2. Open http://localhost:3000, create the operator account, **Register app**, copy the API key.
+2. Open http://localhost:8380, create the operator account, **Register app**, copy the API key.
 3. Start the sample on the stack network:
 
    ```powershell
@@ -39,19 +39,19 @@ Two custom health checks (`order-store`, `flaky-dependency`) report Healthy/Degr
    docker compose up -d --build
    ```
 
-   A freshly registered key can be rejected (401) for up to 30 s until the ingest API refreshes its
-   key cache, and the SDK does not retry, so wait half a minute before generating traffic.
+   A new key works at once. While the platform is unreachable the SDK keeps events in memory and
+   retries; a rejected key (401) is logged once and not retried.
 
 4. Generate traffic: `./traffic.ps1` (default `http://localhost:5080`), then watch the dashboard.
 5. Alerts: add a webhook channel with URL `http://metriquee-sample-api:8080/webhooks/alerts`;
    received payloads are listed at http://localhost:5080/webhooks/alerts.
 
-## Run locally (needs the .NET 9 SDK)
+## Run locally (needs the .NET 10 SDK)
 
 ```powershell
 ./pack-local.ps1            # pack the SDK from ../metriquee-netcore and refresh the cache
 dotnet run --project Metriquee.Sample.Api
 ```
 
-Set the connection string in `Metriquee.Sample.Api/appsettings.json` (`http://<apiKey>@localhost:5000`)
+Set the connection string in `Metriquee.Sample.Api/appsettings.json` (`http://<apiKey>@localhost:8380/ingest`)
 or via `Metriquee__Sender__ConnectionString`.
