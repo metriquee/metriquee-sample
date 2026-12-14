@@ -1,4 +1,4 @@
-﻿# Metriquee sample API
+# Metriquee sample API
 
 A small ASP.NET Core (.NET 10) Web API instrumented with **Metriquee.NetCore**, used to exercise the
 whole platform end to end: agent → ingest API → RabbitMQ → worker → Mongo/Elasticsearch →
@@ -45,6 +45,10 @@ Two custom health checks (`order-store`, `flaky-dependency`) report Healthy/Degr
 4. Generate traffic: `./traffic.ps1` (default `http://localhost:5080`), then watch the dashboard.
 5. Alerts: add a webhook channel with URL `http://metriquee-sample-api:8080/webhooks/alerts`;
    received payloads are listed at http://localhost:5080/webhooks/alerts.
+
+The platform's end-to-end test (`metriquee-self-hosted/tests/e2e/run.mjs`) runs this sample against a
+throwaway stack; it sets `METRIQUEE_NETWORK` to that stack's network (default
+`metriquee-platform_metriquee-net`).
 
 ## Run locally (needs the .NET 10 SDK)
 
