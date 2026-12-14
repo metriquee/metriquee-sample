@@ -1,4 +1,5 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
+using Metriquee.NetCore.Abstractions;
 using Metriquee.NetCore.Extensions;
 using Metriquee.Sample.Api;
 
@@ -19,7 +20,7 @@ var app = builder.Build();
 
 app.UseMetriquee();
 
-app.MapGet("/", () => Results.Ok(new { name = "Metriquee sample API", endpoints = new[] { "/api/orders", "/api/auth/login", "/api/demo/slow", "/api/demo/error", "/api/demo/nested-error", "/api/demo/random", "/api/demo/big" } }));
+app.MapGet("/", () => Results.Ok(new { name = "Metriquee sample API", endpoints = new[] { "/api/orders", "/api/auth/login", "/api/demo/slow", "/api/demo/error", "/api/demo/nested-error", "/api/demo/random", "/api/demo/big", "/api/demo/checkout" } }));
 
 var orders = app.MapGroup("/api/orders");
 orders.MapGet("/", (OrderStore store) => store.All());
@@ -68,6 +69,24 @@ demo.MapGet("/random", () => Random.Shared.Next(10) switch
 });
 demo.MapGet("/big", () => Results.Ok(new { payload = new string('x', 20_000) }));
 
+// IMetriquee: the request's user and a tag, and a handled exception sent with CaptureException
+// (shown as "handled" on the Exceptions page; the request is a 422, not a 5xx).
+demo.MapPost("/checkout", (CheckoutRequest req, IMetriquee metriquee) =>
+{
+    metriquee.SetUser(new MetriqueeUser(req.UserId, req.Email));
+    metriquee.SetTag("tenant", req.Tenant);
+    try
+    {
+        if (req.Amount > 1000) throw new PaymentDeclinedException($"Card declined for {req.Amount:0.00}");
+        return Results.Ok(new { paid = req.Amount });
+    }
+    catch (PaymentDeclinedException ex)
+    {
+        metriquee.CaptureException(ex, new Dictionary<string, string> { ["provider"] = "sample-pay" });
+        return Results.UnprocessableEntity(new { error = ex.Message });
+    }
+});
+
 // Alert webhook receiver: point a Metriquee webhook channel at http://metriquee-sample-api:8080/webhooks/alerts
 // to see alert delivery end to end. The last payloads are readable at GET /webhooks/alerts.
 var received = new ConcurrentQueue<string>();
@@ -89,6 +108,8 @@ namespace Metriquee.Sample.Api
     public sealed record Order(int Id, string Customer, decimal Amount, DateTimeOffset CreatedAt);
     public sealed record CreateOrder(string Customer, decimal Amount, string? CardNumber);
     public sealed record LoginRequest(string Email, string Password);
+    public sealed record CheckoutRequest(string UserId, string Email, string Tenant, decimal Amount);
+    public sealed class PaymentDeclinedException(string message) : Exception(message);
 
     public sealed class OrderStore
     {

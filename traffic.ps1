@@ -1,4 +1,4 @@
-# Generates a mix of traffic against the sample API so every dashboard view has data:
+﻿# Generates a mix of traffic against the sample API so every dashboard view has data:
 # successful CRUD, 4xx, 5xx, unhandled exceptions, slow calls, masked bodies.
 param(
     [string]$BaseUrl = "http://localhost:5080",
@@ -27,5 +27,6 @@ for ($i = 1; $i -le $Rounds; $i++) {
     if ($i % 4 -eq 0) { $codes += Invoke-Sample GET "/api/demo/error" }
     if ($i % 7 -eq 0) { $codes += Invoke-Sample GET "/api/demo/nested-error" }
     if ($i % 10 -eq 0) { $codes += Invoke-Sample GET "/api/demo/big" }
+    if ($i % 5 -eq 0) { $codes += Invoke-Sample POST "/api/demo/checkout" @{ userId = "u-$i"; email = "user$i@example.com"; tenant = "acme"; amount = (400 * ($i % 4)) } }
     Write-Host ("round {0,3}: {1}" -f $i, ($codes -join " "))
 }
