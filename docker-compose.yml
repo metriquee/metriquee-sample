@@ -25,4 +25,5 @@ services:
 networks:
   metriquee-net:
     external: true
-    name: metriquee-platform_metriquee-net
+    # The stack's network: <compose project>_metriquee-net. The E2E run uses its own project.
+    name: ${METRIQUEE_NETWORK:-metriquee-platform_metriquee-net}
