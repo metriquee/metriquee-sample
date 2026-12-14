@@ -24,6 +24,8 @@ Metriquee/                  (main folder)
 | `GET /api/demo/error`, `/nested-error` | Unhandled exceptions (with inner exception) |
 | `GET /api/demo/random` | Mixed 200/400/503/exception |
 | `GET /api/demo/big` | 20 KB response, body truncation |
+| `POST /api/demo/checkout` | `IMetriquee`: user and `tenant` tag on the request; an amount over 1000 sends a handled exception (`CaptureException`) and answers 422. Also an own OpenTelemetry span, `charge card` (ActivitySource `Sample.Checkout`) |
+| `GET /api/demo/chain` | Distributed tracing: two `HttpClient` calls back into the API; the trace page shows the request, both client spans and the server spans they caused as one waterfall |
 
 Two custom health checks (`order-store`, `flaky-dependency`) report Healthy/Degraded/Unhealthy.
 
